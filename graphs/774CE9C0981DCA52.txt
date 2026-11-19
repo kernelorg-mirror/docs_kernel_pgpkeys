@@ -1,15 +1,5 @@
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  2DFBF4523E542FD9  Will Deacon <will@kernel.org>
-   2  2637F0CC00B67682  Ralf Baechle <ralf@linux-mips.org>
-   3  774CE9C0981DCA52  James Hogan (Personal) <james@albanarts.com>
-
-from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
    1  32247FBB40AD1FA6  Nobuhiro Iwamatsu <iwamatsu@kernel.org>
    2  7C56ACFE947897D8  Anibal Monsalve Salazar <anibal@debian.org>
-   3  774CE9C0981DCA52  James Hogan (Personal) <james@albanarts.com>
-
-from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  EBC26CDB5A56DE73  Steven Rostedt (Der Hacker) <rostedt@goodmis.org>
-   2  2F3859C08D233D55  Matt Fleming <matt@codeblueprint.co.uk>
    3  774CE9C0981DCA52  James Hogan (Personal) <james@albanarts.com>
 

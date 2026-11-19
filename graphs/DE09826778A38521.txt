@@ -8,7 +8,7 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    3  DE09826778A38521  Tom Zanussi <tom.zanussi@linux.intel.com>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  3A8F3B2F5A7C9849  Michael Turquette <mturquette@baylibre.com>
+   1  E6BA9F5C5E54DF82  David Brown <davidb@davidb.org>
    2  52A205B1F1D915D5  Andy Gross <andy.gross@linaro.org>
    3  0A120DD923EEDD5F  Julia J. Cartwright (Julia Cartwright) <juliac@eso.teric.us>
    4  DE09826778A38521  Tom Zanussi <tom.zanussi@linux.intel.com>

@@ -3,12 +3,12 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    2  0A120DD923EEDD5F  Julia J. Cartwright (Julia Cartwright) <juliac@eso.teric.us>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  3A8F3B2F5A7C9849  Michael Turquette <mturquette@baylibre.com>
-   2  52A205B1F1D915D5  Andy Gross <andy.gross@linaro.org>
+   1  E0F373F37BF9099A  Johannes Berg <johannes@sipsolutions.net>
+   2  587C5ECA5D0A306C  Daniel Wagner <wagi@monom.org>
    3  0A120DD923EEDD5F  Julia J. Cartwright (Julia Cartwright) <juliac@eso.teric.us>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  E0F373F37BF9099A  Johannes Berg <johannes@sipsolutions.net>
-   2  587C5ECA5D0A306C  Daniel Wagner <wagi@monom.org>
+   1  E6BA9F5C5E54DF82  David Brown <davidb@davidb.org>
+   2  52A205B1F1D915D5  Andy Gross <andy.gross@linaro.org>
    3  0A120DD923EEDD5F  Julia J. Cartwright (Julia Cartwright) <juliac@eso.teric.us>
 
