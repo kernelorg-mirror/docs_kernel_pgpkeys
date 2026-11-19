@@ -9,11 +9,6 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    3  774CE9C0981DCA52  James Hogan (Personal) <james@albanarts.com>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  3A8F3B2F5A7C9849  Michael Turquette <mturquette@baylibre.com>
-   2  51AF8A2F87FC7761  Lee Jones <lee.jones@linaro.org>
-   3  774CE9C0981DCA52  James Hogan (Personal) <james@albanarts.com>
-
-from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
    1  EBC26CDB5A56DE73  Steven Rostedt (Der Hacker) <rostedt@goodmis.org>
    2  2F3859C08D233D55  Matt Fleming <matt@codeblueprint.co.uk>
    3  774CE9C0981DCA52  James Hogan (Personal) <james@albanarts.com>
