@@ -3,6 +3,10 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    2  B2A2D88F1059D4A5  Alexey Charkov <alchark@flipper.net>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
+   1  5937189AD3FBC665  Kevin Hilman <khilman@kernel.org>
+   2  B2A2D88F1059D4A5  Alexey Charkov <alchark@flipper.net>
+
+from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
    1  C94035C21B4F2AEB  Chen-Yu Tsai <wens@csie.org>
    2  B2A2D88F1059D4A5  Alexey Charkov <alchark@flipper.net>
 
