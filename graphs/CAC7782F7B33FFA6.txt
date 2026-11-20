@@ -2,3 +2,8 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    1  4110B337B0195D73  Linus Walleij (kernel.org key) <linusw@kernel.org>
    2  CAC7782F7B33FFA6  Patrice Chotard <patrice.chotard@st.com>
 
+from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
+   1  5937189AD3FBC665  Kevin Hilman <khilman@kernel.org>
+   2  51AF8A2F87FC7761  Lee Jones <lee@kernel.org>
+   3  CAC7782F7B33FFA6  Patrice Chotard <patrice.chotard@st.com>
+

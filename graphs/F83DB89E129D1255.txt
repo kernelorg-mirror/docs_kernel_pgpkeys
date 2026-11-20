@@ -12,7 +12,7 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    3  F83DB89E129D1255  Laura Abbott <laura@oxidecomputer.com>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  E6BA9F5C5E54DF82  David Brown <davidb@davidb.org>
+   1  5937189AD3FBC665  Kevin Hilman <khilman@kernel.org>
    2  52A205B1F1D915D5  Andy Gross <andy.gross@linaro.org>
    3  F83DB89E129D1255  Laura Abbott <laura@oxidecomputer.com>
 

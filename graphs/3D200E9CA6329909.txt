@@ -4,6 +4,11 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    3  3D200E9CA6329909  Adriaan (Ard) Biesheuvel <ard.biesheuvel@gmail.com>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
+   1  5937189AD3FBC665  Kevin Hilman <khilman@kernel.org>
+   2  51AF8A2F87FC7761  Lee Jones <lee@kernel.org>
+   3  3D200E9CA6329909  Adriaan (Ard) Biesheuvel <ard.biesheuvel@gmail.com>
+
+from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
    1  32247FBB40AD1FA6  Nobuhiro Iwamatsu <iwamatsu@kernel.org>
    2  7C56ACFE947897D8  Anibal Monsalve Salazar <anibal@debian.org>
    3  EC63699779074FA8  Ian Campbell <ijc@hellion.org.uk>

@@ -1,13 +1,12 @@
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  E0F373F37BF9099A  Johannes Berg <johannes@sipsolutions.net>
-   2  2423F6FBF9A8D412  Johan Hedberg <johan.hedberg@intel.com>
+   1  5937189AD3FBC665  Kevin Hilman <khilman@kernel.org>
+   2  29887E377DC2A2B4  Artem Bityutskiy <dedekind1@gmail.com>
    3  130387AC5F0AFE3F  Szymon Janc <szymon.janc@gmail.com>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  17212997986C5765  Benson Leung <bleung@chromium.org>
-   2  C78FB10D0BBD2A4B  Paul Walmsley <pjw@kernel.org>
-   3  29887E377DC2A2B4  Artem Bityutskiy <dedekind1@gmail.com>
-   4  130387AC5F0AFE3F  Szymon Janc <szymon.janc@gmail.com>
+   1  E0F373F37BF9099A  Johannes Berg <johannes@sipsolutions.net>
+   2  2423F6FBF9A8D412  Johan Hedberg <johan.hedberg@intel.com>
+   3  130387AC5F0AFE3F  Szymon Janc <szymon.janc@gmail.com>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
    1  EBC26CDB5A56DE73  Steven Rostedt (Der Hacker) <rostedt@goodmis.org>

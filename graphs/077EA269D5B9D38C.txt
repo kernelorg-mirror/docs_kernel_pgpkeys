@@ -3,13 +3,12 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    2  077EA269D5B9D38C  Kirill A. Shutemov <kirill@shutemov.name>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  5AD24211C060D1C8  Stephen Rothwell (Signing Key) <sfr@canb.auug.org.au>
-   2  C0ADFFFAB1FB1C18  Andi Kleen <ak@linux.intel.com>
+   1  5937189AD3FBC665  Kevin Hilman <khilman@kernel.org>
+   2  29887E377DC2A2B4  Artem Bityutskiy <dedekind1@gmail.com>
    3  077EA269D5B9D38C  Kirill A. Shutemov <kirill@shutemov.name>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  17212997986C5765  Benson Leung <bleung@chromium.org>
-   2  C78FB10D0BBD2A4B  Paul Walmsley <pjw@kernel.org>
-   3  29887E377DC2A2B4  Artem Bityutskiy <dedekind1@gmail.com>
-   4  077EA269D5B9D38C  Kirill A. Shutemov <kirill@shutemov.name>
+   1  5AD24211C060D1C8  Stephen Rothwell (Signing Key) <sfr@canb.auug.org.au>
+   2  C0ADFFFAB1FB1C18  Andi Kleen <ak@linux.intel.com>
+   3  077EA269D5B9D38C  Kirill A. Shutemov <kirill@shutemov.name>
 

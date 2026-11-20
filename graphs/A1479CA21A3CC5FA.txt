@@ -11,7 +11,7 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    2  A1479CA21A3CC5FA  Luciano Roth Coelho (Luca) <luca@coelho.fi>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  F7D358FB2971E0A6  Jens Axboe <axboe@kernel.dk>
-   2  FB373D45F8B36D28  Gustavo Padovan <gustavo@padovan.org>
+   1  5937189AD3FBC665  Kevin Hilman <khilman@kernel.org>
+   2  29887E377DC2A2B4  Artem Bityutskiy <dedekind1@gmail.com>
    3  A1479CA21A3CC5FA  Luciano Roth Coelho (Luca) <luca@coelho.fi>
 

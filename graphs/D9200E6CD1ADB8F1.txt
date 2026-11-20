@@ -8,7 +8,7 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
    1  2DFBF4523E542FD9  Will Deacon <will@kernel.org>
-   2  4B693A2CEDE9D772  Christoffer Dall <christoffer.dall@arm.com>
+   2  9EBF12F372D9FB8C  Paul E. McKenney <paulmck@linux.vnet.ibm.com>
    3  D9200E6CD1ADB8F1  Rusty Russell <rusty@rustcorp.com.au>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>

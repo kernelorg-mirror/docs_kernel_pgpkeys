@@ -3,14 +3,14 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    2  8C1AE73CDE841C77  Olof Johansson <olof@lixom.net>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
+   1  5937189AD3FBC665  Kevin Hilman <khilman@kernel.org>
+   2  8C1AE73CDE841C77  Olof Johansson <olof@lixom.net>
+
+from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
    1  5AD24211C060D1C8  Stephen Rothwell (Signing Key) <sfr@canb.auug.org.au>
    2  8C1AE73CDE841C77  Olof Johansson <olof@lixom.net>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
    1  7EF4F96F2BE9962A  Dmitry Torokhov <dmitry.torokhov@gmail.com>
-   2  8C1AE73CDE841C77  Olof Johansson <olof@lixom.net>
-
-from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  EBC26CDB5A56DE73  Steven Rostedt (Der Hacker) <rostedt@goodmis.org>
    2  8C1AE73CDE841C77  Olof Johansson <olof@lixom.net>
 
