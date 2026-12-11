@@ -1,6 +1,6 @@
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
    1  517667E5996EE6AA  Gao Xiang <xiang@kernel.org>
-   2  7E7F91E0323C69AF  Guo Ren <guoren@linux.alibaba.com>
+   2  7E7F91E0323C69AF  Guo Ren <guoren@kernel.org>
    3  5D5CAB617DAA56C9  Bob Liu (Bob) <lliubbo@gmail.com>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>

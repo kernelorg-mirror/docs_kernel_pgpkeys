@@ -11,7 +11,7 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    2  7B3C391EFEA93624  Christian Brauner <christian@brauner.io>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  A80E277F6A38E610  Joel Fernandes <joelagnelf@nvidia.com>
+   1  A80E277F6A38E610  Joel Fernandes <jfern@kernel.org>
    2  BCED61E04BEF2AB1  KP Singh <kpsingh@kernel.org>
    3  7B3C391EFEA93624  Christian Brauner <christian@brauner.io>
 
