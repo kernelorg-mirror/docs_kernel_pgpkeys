@@ -3,15 +3,14 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    2  0393969D2D760850  Johannes Thumshirn <jth@kernel.org>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
+   1  587C5ECA5D0A306C  Daniel Wagner <wagi@monom.org>
+   2  0393969D2D760850  Johannes Thumshirn <jth@kernel.org>
+
+from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
    1  C73907936B7DF8FC  Coly Li <i@coly.li>
    2  0393969D2D760850  Johannes Thumshirn <jth@kernel.org>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
    1  E2DCDD9132669BD6  Uwe Kleine-König <uwe@kleine-koenig.org>
    2  0393969D2D760850  Johannes Thumshirn <jth@kernel.org>
-
-from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  26BCFA05FCF60E4C  Marek Behún <kabel@kernel.org>
-   2  0664101D2FC252D1  Julian Braha <julianbraha@gmail.com>
-   3  0393969D2D760850  Johannes Thumshirn <jth@kernel.org>
 

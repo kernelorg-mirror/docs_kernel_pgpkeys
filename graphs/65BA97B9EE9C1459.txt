@@ -3,15 +3,14 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    2  65BA97B9EE9C1459  Michal Wilczynski <michalw628@gmail.com>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
+   1  587C5ECA5D0A306C  Daniel Wagner <wagi@monom.org>
+   2  65BA97B9EE9C1459  Michal Wilczynski <michalw628@gmail.com>
+
+from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
    1  E2DCDD9132669BD6  Uwe Kleine-König <uwe@kleine-koenig.org>
    2  65BA97B9EE9C1459  Michal Wilczynski <michalw628@gmail.com>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
    1  F045C2B96991256E  Laurent Pinchart <laurent.pinchart@ideasonboard.com>
    2  65BA97B9EE9C1459  Michal Wilczynski <michalw628@gmail.com>
-
-from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  224FA7E7CC82A664  Vlastimil Babka <vbabka@suse.com>
-   2  02C7A73D84B0447C  Eric Biggers <ebiggers@kernel.org>
-   3  65BA97B9EE9C1459  Michal Wilczynski <michalw628@gmail.com>
 

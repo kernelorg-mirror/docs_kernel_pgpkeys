@@ -1,17 +1,3 @@
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  E0F373F37BF9099A  Johannes Berg <johannes@sipsolutions.net>
-   2  587C5ECA5D0A306C  Daniel Wagner <wagi@monom.org>
-
-from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  EBC26CDB5A56DE73  Steven Rostedt (Der Hacker) <rostedt@goodmis.org>
-   2  587C5ECA5D0A306C  Daniel Wagner <wagi@monom.org>
-
-from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  F045C2B96991256E  Laurent Pinchart <laurent.pinchart@ideasonboard.com>
-   2  587C5ECA5D0A306C  Daniel Wagner <wagi@monom.org>
-
-from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  224FA7E7CC82A664  Vlastimil Babka <vbabka@suse.com>
-   2  0393969D2D760850  Johannes Thumshirn <jth@kernel.org>
-   3  587C5ECA5D0A306C  Daniel Wagner <wagi@monom.org>
+   1  587C5ECA5D0A306C  Daniel Wagner <wagi@monom.org>
 

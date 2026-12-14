@@ -4,13 +4,13 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    3  00FD9F49DF9958A0  Mika Westerberg <mika.westerberg@linux.intel.com>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  5937189AD3FBC665  Kevin Hilman <khilman@kernel.org>
-   2  29887E377DC2A2B4  Artem Bityutskiy <dedekind1@gmail.com>
+   1  587C5ECA5D0A306C  Daniel Wagner <wagi@monom.org>
+   2  993DFFF377394B2D  Andriy Shevchenko <andriy.shevchenko@linux.intel.com>
    3  00FD9F49DF9958A0  Mika Westerberg <mika.westerberg@linux.intel.com>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  7C31E21A98D21E0D  Hans de Goede <hansg@kernel.org>
-   2  993DFFF377394B2D  Andriy Shevchenko <andriy.shevchenko@linux.intel.com>
+   1  5937189AD3FBC665  Kevin Hilman <khilman@kernel.org>
+   2  29887E377DC2A2B4  Artem Bityutskiy <dedekind1@gmail.com>
    3  00FD9F49DF9958A0  Mika Westerberg <mika.westerberg@linux.intel.com>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>

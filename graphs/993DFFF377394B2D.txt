@@ -1,4 +1,8 @@
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
+   1  587C5ECA5D0A306C  Daniel Wagner <wagi@monom.org>
+   2  993DFFF377394B2D  Andriy Shevchenko <andriy.shevchenko@linux.intel.com>
+
+from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
    1  5937189AD3FBC665  Kevin Hilman <khilman@kernel.org>
    2  993DFFF377394B2D  Andriy Shevchenko <andriy.shevchenko@linux.intel.com>
 
@@ -8,9 +12,5 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
    1  A6CD9F096F642CB3  Alexandre Belloni <alexandre.belloni@piout.net>
-   2  993DFFF377394B2D  Andriy Shevchenko <andriy.shevchenko@linux.intel.com>
-
-from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  AC2FA78C94A917EC  Rafael J. Wysocki (Other) <rjw@rjwysocki.net>
    2  993DFFF377394B2D  Andriy Shevchenko <andriy.shevchenko@linux.intel.com>
 

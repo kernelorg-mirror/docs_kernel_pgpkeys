@@ -8,7 +8,7 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    3  4D7670687820B094  Martyn Welch (Private) <martyn@welchs.me.uk>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  E0F373F37BF9099A  Johannes Berg <johannes@sipsolutions.net>
+   1  587C5ECA5D0A306C  Daniel Wagner <wagi@monom.org>
    2  FB373D45F8B36D28  Gustavo Padovan <gustavo@padovan.org>
    3  4D7670687820B094  Martyn Welch (Private) <martyn@welchs.me.uk>
 

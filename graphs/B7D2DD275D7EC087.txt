@@ -7,10 +7,10 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    2  B7D2DD275D7EC087  Brian Masney <masneyb@kernel.org>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  E2DCDD9132669BD6  Uwe Kleine-König <uwe@kleine-koenig.org>
+   1  587C5ECA5D0A306C  Daniel Wagner <wagi@monom.org>
    2  B7D2DD275D7EC087  Brian Masney <masneyb@kernel.org>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  F045C2B96991256E  Laurent Pinchart <laurent.pinchart@ideasonboard.com>
+   1  E2DCDD9132669BD6  Uwe Kleine-König <uwe@kleine-koenig.org>
    2  B7D2DD275D7EC087  Brian Masney <masneyb@kernel.org>
 

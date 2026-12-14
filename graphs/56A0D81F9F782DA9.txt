@@ -12,7 +12,7 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    3  56A0D81F9F782DA9  Ricardo Ribalda Delgado <ricardo@ribalda.com>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  5937189AD3FBC665  Kevin Hilman <khilman@kernel.org>
-   2  570338B018144F28  Mattijs Korpershoek <mkorpershoek@kernel.org>
+   1  587C5ECA5D0A306C  Daniel Wagner <wagi@monom.org>
+   2  FB373D45F8B36D28  Gustavo Padovan <gustavo@padovan.org>
    3  56A0D81F9F782DA9  Ricardo Ribalda Delgado <ricardo@ribalda.com>
 

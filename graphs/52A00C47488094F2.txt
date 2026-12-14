@@ -7,10 +7,10 @@ from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing 
    2  52A00C47488094F2  Petr Mladek <pmladek@suse.com>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  BD25B10406B47049  Jiri Slaby <jirislaby@gmail.com>
+   1  587C5ECA5D0A306C  Daniel Wagner <wagi@monom.org>
    2  52A00C47488094F2  Petr Mladek <pmladek@suse.com>
 
 from  38DBBDC86092693E  Greg Kroah-Hartman (Linux kernel stable release signing key) <greg@kroah.com>
-   1  E2DCDD9132669BD6  Uwe Kleine-König <uwe@kleine-koenig.org>
+   1  BD25B10406B47049  Jiri Slaby <jirislaby@gmail.com>
    2  52A00C47488094F2  Petr Mladek <pmladek@suse.com>
 
