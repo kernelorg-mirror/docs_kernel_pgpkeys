@@ -578,22 +578,23 @@ def _expire_arg(item: _Item) -> str:
     return datetime.datetime.fromtimestamp(exp, datetime.timezone.utc).strftime('%Y-%m-%d')
 
 
-def _print_status(
-    items: list[_Item], primary_keyid: str | None
-) -> tuple[list[_Item], list[_Item], list[_Item]]:
-    """Print a per-target status line; return only actionable weak items.
+class _Assessed(TypedDict):
+    item: _Item
+    status: str  # as from _classify
+    latest: _Sig | None
+    skip: str | None  # why the item needs no action, if it doesn't
 
-    Returns (weak UIDs, weak subkeys, subkeys with a weak back-signature).
-    Items whose validity says revoked/expired/invalid are tagged
-    [SKIP] and never make it into the weak-lists -- the recipe
-    shouldn't try to rebind dead bindings. Neither is a subkey with a
-    weak back-signature once a newer, sound signing subkey exists: gpg
-    signs with the newest one, so the old one is no longer in the way.
+
+def _assess(items: list[_Item], primary_keyid: str | None) -> list[_Assessed]:
+    """Classify every item and decide which ones need no action.
+
+    Items whose validity says revoked/expired/invalid are skipped --
+    the recipe shouldn't try to rebind dead bindings. So is a subkey
+    with a weak back-signature once a newer, sound signing subkey
+    exists: gpg signs with the newest one, so the old one is no longer
+    in the way. weak-hash-audit.py uses this too, so the audit and the
+    keyholder's view of a key always agree.
     """
-    weak_uids: list[_Item] = []
-    weak_subkeys: list[_Item] = []
-    weak_backsig: list[_Item] = []
-    label_for = {'uid': 'UID', 'user-attr': 'Img', 'subkey': 'Sub'}
     status_of = {id(it): _classify(it, primary_keyid) for it in items}
     sound_signers = [
         it
@@ -603,33 +604,51 @@ def _print_status(
         and status_of[id(it)][0] == 'strong'
         and not _skip_reason(it)
     ]
+    assessed: list[_Assessed] = []
     for it in items:
-        if it['kind'] not in label_for:
-            continue
         status, latest = status_of[id(it)]
-        line_label = it['label']
-        if it['kind'] == 'subkey':
-            line_label = '0x%s' % (it['fingerprint'][-16:] or it['label'])
         skip = _skip_reason(it)
         if not skip and status == 'weak-backsig':
             newer = [s for s in sound_signers if s['created_unix'] > it['created_unix']]
             if newer:
                 newest = max(newer, key=lambda s: s['created_unix'])
                 skip = 'superseded by 0x%s' % newest['fingerprint'][-16:]
+        assessed.append({'item': it, 'status': status, 'latest': latest, 'skip': skip})
+    return assessed
+
+
+def _print_status(
+    items: list[_Item], primary_keyid: str | None
+) -> tuple[list[_Item], list[_Item], list[_Item]]:
+    """Print a per-target status line; return only actionable weak items.
+
+    Returns (weak UIDs, weak subkeys, subkeys with a weak back-signature);
+    items _assess skips are tagged [SKIP] and left out of all three.
+    """
+    weak_uids: list[_Item] = []
+    weak_subkeys: list[_Item] = []
+    weak_backsig: list[_Item] = []
+    label_for = {'uid': 'UID', 'user-attr': 'Img', 'subkey': 'Sub'}
+    tag_for = {'strong': TAG_OK, 'weak': TAG_WEAK, 'weak-backsig': TAG_WEAK, 'none': TAG_NONE}
+    for a in _assess(items, primary_keyid):
+        it, status, skip = a['item'], a['status'], a['skip']
+        if it['kind'] not in label_for:
+            continue
+        line_label = it['label']
+        if it['kind'] == 'subkey':
+            line_label = '0x%s' % (it['fingerprint'][-16:] or it['label'])
         if skip:
             tag = TAG_SKIP
             line_label = '%s (%s)' % (line_label, skip)
         else:
-            tag = {'strong': TAG_OK, 'weak': TAG_WEAK, 'weak-backsig': TAG_WEAK, 'none': TAG_NONE}[
-                status
-            ]
+            tag = tag_for[status]
         print(
             '  %s %s #%-2d %-9s  %s'
             % (
                 tag,
                 label_for[it['kind']],
                 it['gpg_index'],
-                _hash_label(latest),
+                _hash_label(a['latest']),
                 line_label,
             )
         )

@@ -186,7 +186,9 @@ def _gpg_bin() -> str:
     return gpg
 
 
-def _run_gpg(gpg: str, args: list[str], check: bool = True) -> subprocess.CompletedProcess[bytes]:
+def _run_gpg(
+    gpg: str, args: list[str], check: bool = True, stdin_bytes: bytes | None = None
+) -> subprocess.CompletedProcess[bytes]:
     """Run gpg and return the CompletedProcess.
 
     With check=True (default) a non-zero exit calls _die(). Pass
@@ -195,6 +197,7 @@ def _run_gpg(gpg: str, args: list[str], check: bool = True) -> subprocess.Comple
     """
     proc = subprocess.run(
         [gpg, *args],
+        input=stdin_bytes,
         capture_output=True,
         check=False,
     )
