@@ -24,8 +24,10 @@
 #
 # Signing subkeys also carry a back-signature, made by the subkey and
 # embedded in its binding. gpg copies the old back-signature into every
-# new binding it makes, so a weak one can't be rebound; the recipe adds
-# a new signing subkey instead, which gpg then signs with.
+# new binding it makes, so it can't repair a weak one; the recipe uses
+# Sequoia's sq for that, which keeps the subkey as it is. For a subkey
+# sq can't repair (on a smartcard), the recipe falls back to adding a
+# new signing subkey.
 #
 # The script never modifies your real keyring during INSPECTION
 # (file/stdin/--from-repo input goes through a temp GNUPGHOME); the
@@ -58,7 +60,8 @@
 # your default GNUPGHOME, picks one whose pubkey is in pgpkeys.git/keys/,
 # and inspects it. If multiple match (or none do), pass --fpr explicitly.
 #
-# Requires only gpg(1) -- no python OpenPGP library needed.
+# Requires only gpg(1) -- no python OpenPGP library needed. The printed
+# commands need sq(1) as well when a back-signature has to be repaired.
 
 from __future__ import annotations
 
@@ -530,7 +533,8 @@ def _classify(item: _Item, primary_keyid: str | None) -> tuple[str, _Sig | None]
     """Return ('strong'|'weak'|'weak-backsig'|'none', latest_self_sig_or_None).
 
     'weak-backsig' is a subkey whose back-signature is weak, whatever the
-    binding around it uses: rebinding can't fix it, see _print_recipe.
+    binding around it uses: rebinding with gpg can't fix it, see
+    _print_recipe.
     """
     if item['kind'] in ('uid', 'user-attr'):
         classes = UID_BINDING_CLASSES
@@ -774,21 +778,31 @@ def _print_recipe(
         print()
 
     if weak_backsig:
-        # The back-signature is made by the subkey itself, and gpg copies
-        # the old one into every binding it re-signs (--quick-set-expire
-        # included), so these subkeys can't be rebound. One new signing
-        # subkey replaces them all: gpg signs with the newest one. The old
-        # ones stay, so signatures already made with them still verify.
+        # gpg has no way to make a new back-signature: it copies the old
+        # one into every binding it re-signs (--quick-set-expire included),
+        # and its "backsign" command skips a subkey that already has one.
+        # sq makes a new one, so the subkey stays the same and new
+        # signatures still verify against the copies of the key that
+        # other people hold. A new signing subkey would not: everyone
+        # would need the updated key first, so it is only the fallback.
         newest = max(weak_backsig, key=lambda s: s['created_unix'])
-        print('# Replace signing subkeys with a weak back-signature (%d):' % len(weak_backsig))
-        print(
-            _format_cmd(
-                ['--quick-add-key'],
-                [fpr, 'ed25519', 'sign', _expire_arg(newest)],
-            )
-        )
-        print('# If your signing key is on a smartcard, run this instead and')
-        print('# choose the signature key; it overwrites the one on the card:')
+        print('# Repair signing subkeys with a weak back-signature (%d).' % len(weak_backsig))
+        print('# gpg cannot do this, so it takes Sequoia sq (tested with 1.5). sq')
+        print('# reads your secret key from a file, which the last command removes,')
+        print('# and asks for your passphrase:')
+        print('tmp=$(mktemp -d)')
+        print('gpg --export-secret-keys %s > "$tmp/secret.pgp"' % shlex.quote(fpr))
+        print('sq cert lint --fix --cert-file "$tmp/secret.pgp" --output "$tmp/fixed.pgp"')
+        print('gpg --import "$tmp/fixed.pgp"')
+        print('rm -r "$tmp"')
+        print('#')
+        print('# sq cannot repair a signing subkey that is on a smartcard. If')
+        print('# --verify still reports it, add a new signing subkey instead. gpg')
+        print('# then signs with the new one, so everyone who verifies your')
+        print('# signatures needs your updated key:')
+        print('#   gpg --quick-add-key %s ed25519 sign %s' % (fpr, _expire_arg(newest)))
+        print('# or, to make it on the card, which overwrites the signature key')
+        print('# that is there now:')
         print('#   gpg --edit-key %s' % fpr)
         print('#   then at the gpg> prompt: addcardkey ; save')
         print()

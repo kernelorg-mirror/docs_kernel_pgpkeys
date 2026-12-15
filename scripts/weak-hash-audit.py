@@ -293,8 +293,8 @@ def _report_subkeys(entries: list[_Entry], view: list[_KeyView]) -> None:
     print()
     print(f'{len(rows)} key{s} with at least one weakly-bound live subkey.')
     print('bind: subkeys whose binding uses a weak hash; the keyholder rebinds them.')
-    print('back: signing subkeys whose back-signature does; these need a new')
-    print('      signing subkey. scripts/rebind-modern-hash.py prints both fixes.')
+    print('back: signing subkeys whose back-signature does; gpg cannot repair')
+    print('      these. scripts/rebind-modern-hash.py prints both fixes.')
 
 
 def _report_cross_sigs(entries: list[_Entry], rmh: _RmhModule) -> None:

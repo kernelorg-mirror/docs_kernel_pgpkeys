@@ -8,8 +8,9 @@
 # the subkey when that back-signature uses SHA-1, even if the binding
 # around it is SHA-512, and gpg keeps the old back-signature when it
 # re-signs a binding. These tests make sure the script finds such
-# subkeys and tells the keyholder to add a new signing subkey for them,
-# using Junio Hamano's real key (SHA-512 bindings around SHA-1
+# subkeys and prints a repair that works: a new back-signature made by
+# Sequoia's sq, which keeps the subkey, or a new signing subkey when sq
+# can't reach the secret key. They use Junio Hamano's real key (SHA-512 bindings around SHA-1
 # back-signatures) and keys generated to match.
 #
 # The report skips expired subkeys, so only the packet parser is tested
@@ -27,6 +28,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Protocol, cast
 
@@ -65,6 +67,7 @@ def expiry_in(years: int) -> str:
 
 
 needs_gpg = pytest.mark.skipif(shutil.which('gpg') is None, reason='gpg is not installed')
+needs_sq = pytest.mark.skipif(shutil.which('sq') is None, reason='sq is not installed')
 
 
 class _Rebind(Protocol):
@@ -130,9 +133,24 @@ def run_script(*args: str, home: Path | None = None) -> subprocess.CompletedProc
 
 
 def recipe_commands(stdout: str) -> list[str]:
-    """The gpg commands of a printed recipe, one string each."""
+    """The shell commands of a printed recipe, one string each."""
     joined = stdout.replace('\\\n', ' ')
-    return [' '.join(line.split()) for line in joined.splitlines() if line.startswith('gpg ')]
+    starts = ('gpg ', 'sq ', 'tmp=', 'rm ')
+    return [' '.join(line.split()) for line in joined.splitlines() if line.startswith(starts)]
+
+
+def run_recipe(cmds: list[str], home: Path, sq_home: Path) -> None:
+    """Run a recipe as the keyholder would: pasted into one shell."""
+    batch = 'gpg --batch --pinentry-mode loopback --passphrase "" '
+    script = '\n'.join(batch + c[4:] if c.startswith('gpg ') else c for c in cmds)
+    subprocess.run(
+        ['sh', '-ec', script],
+        # Keep sq away from the real cert store of whoever runs the tests
+        env={**os.environ, 'GNUPGHOME': str(home), 'SEQUOIA_HOME': str(sq_home)},
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        check=True,
+    )
 
 
 @needs_gpg
@@ -177,17 +195,18 @@ def test_parse_backsigs_forgets_subkey_at_next_key() -> None:
 @needs_gpg
 def test_report_on_weak_backsig() -> None:
     # The SHA-512 binding must not hide the SHA-1 back-signature, and
-    # that subkey gets a new signing subkey, not a rebind that would
-    # keep the same back-signature.
+    # that subkey gets the sq repair, not a gpg rebind that would keep
+    # the same back-signature. A new signing subkey is only the fallback,
+    # so it must not be among the commands to run.
     res = run_script(str(MIXED))
 
     assert res.returncode == 1
     assert re.search(r'\[WEAK\] Sub #\d +SHA512 \(back-sig SHA1\) +0x%s' % MIXED_SIGN, res.stdout)
     cmds = recipe_commands(res.stdout)
-    add = [c for c in cmds if '--quick-add-key' in c]
-    assert len(add) == 1
-    # No expiration, like the subkey it replaces
-    assert add[0].endswith(' ed25519 sign 0')
+    assert len([c for c in cmds if c.startswith('sq cert lint --fix ')]) == 1
+    assert not [c for c in cmds if '--quick-add-key' in c]
+    # The fallback has no expiration, like the subkey it replaces
+    assert re.search(r'^# +gpg --quick-add-key [0-9A-F]{40} ed25519 sign 0$', res.stdout, re.M)
     expire = [c for c in cmds if '--quick-set-expire' in c]
     assert len(expire) == 1
     assert MIXED_ENC in expire[0]
@@ -245,14 +264,19 @@ def subkey_fprs(home: Path) -> list[str]:
     return [line.split(':')[9] for line in out.splitlines() if line.startswith('fpr:')][1:]
 
 
+def subkey_expires(home: Path, fpr: str) -> list[str]:
+    out = gpg(home, '--with-colons', '--list-keys', fpr).decode()
+    return [line.split(':')[6] for line in out.splitlines() if line.startswith('sub:')]
+
+
 def gpg_kill(home: Path) -> None:
     subprocess.run(['gpgconf', '--homedir', str(home), '--kill', 'all'], check=False)
 
 
 @needs_gpg
 def test_rebind_keeps_weak_backsig(weak_backsig_home: Path) -> None:
-    # Why the recipe adds a subkey: re-signing the binding gives it a
-    # modern hash but carries the old back-signature over unchanged.
+    # Why the recipe needs sq: re-signing the binding with gpg gives it
+    # a modern hash but carries the old back-signature over unchanged.
     # If a gpg release ever makes a new one, the recipe can go back to
     # --quick-set-expire for these subkeys.
     fpr = primary_fpr(weak_backsig_home)
@@ -273,37 +297,46 @@ def test_rebind_keeps_weak_backsig(weak_backsig_home: Path) -> None:
 
 
 @needs_gpg
-def test_recipe_fixes_weak_backsig(weak_backsig_home: Path) -> None:
+@needs_sq
+def test_recipe_fixes_weak_backsig(weak_backsig_home: Path, tmp_path: Path) -> None:
     # Running the printed recipe must leave a key that --verify passes,
-    # with the old subkey reported as superseded, not as weak.
+    # and it must be the same subkey: people who verify the keyholder's
+    # signatures have copies of the key that know no other.
     fpr = primary_fpr(weak_backsig_home)
-    old = subkey_fprs(weak_backsig_home)[0]
+    sub = subkey_fprs(weak_backsig_home)[0]
     try:
+        expires = subkey_expires(weak_backsig_home, fpr)
         before = run_script('--fpr', fpr, home=weak_backsig_home)
         assert before.returncode == 1
-        cmds = recipe_commands(before.stdout)
-        assert cmds and all('--quick-add-key' in c for c in cmds)
-        for cmd in cmds:
-            subprocess.run(
-                cmd.replace('gpg ', 'gpg --batch --pinentry-mode loopback --passphrase "" ', 1),
-                shell=True,
-                env={**os.environ, 'GNUPGHOME': str(weak_backsig_home)},
-                stdin=subprocess.DEVNULL,
-                capture_output=True,
-                check=True,
-            )
+        run_recipe(recipe_commands(before.stdout), weak_backsig_home, tmp_path / 'sq')
 
         after = run_script('--verify', '--fpr', fpr, home=weak_backsig_home)
         assert after.returncode == 0, after.stdout
-        assert re.search(
-            r'\[SKIP\] Sub #1 .*0x%s \(superseded by 0x[0-9A-F]{16}\)' % old[-16:], after.stdout
-        )
+        assert re.search(r'\[ OK \] Sub #1 .*0x%s$' % sub[-16:], after.stdout, re.M)
+        assert subkey_fprs(weak_backsig_home) == [sub]
+        assert backsigs_of(weak_backsig_home, fpr)[sub[-16:]] not in WEAK
+        assert subkey_expires(weak_backsig_home, fpr) == expires
+    finally:
+        gpg_kill(weak_backsig_home)
+
+
+@needs_gpg
+def test_newer_strong_subkey_supersedes(weak_backsig_home: Path) -> None:
+    # The fallback for a subkey sq can't repair: once a newer, sound
+    # signing subkey exists, the weak one no longer counts against the
+    # key.
+    fpr = primary_fpr(weak_backsig_home)
+    weak = subkey_fprs(weak_backsig_home)[0]
+    try:
+        # Creation times have a resolution of one second
+        time.sleep(1.1)
+        gpg(weak_backsig_home, '--quick-add-key', fpr, 'ed25519', 'sign', expiry_in(3))
         new = subkey_fprs(weak_backsig_home)[1]
-        assert backsigs_of(weak_backsig_home, fpr)[new[-16:]] not in WEAK
-        # The new subkey keeps the old one's expiration
-        listing = gpg(weak_backsig_home, '--with-colons', '--list-keys', fpr).decode()
-        expires = [line.split(':')[6] for line in listing.splitlines() if line.startswith('sub:')]
-        assert expires[0] == expires[1]
+        res = run_script('--verify', '--fpr', fpr, home=weak_backsig_home)
+        assert res.returncode == 0, res.stdout
+        assert re.search(
+            r'\[SKIP\] Sub #1 .*0x%s \(superseded by 0x%s\)' % (weak[-16:], new[-16:]), res.stdout
+        )
     finally:
         gpg_kill(weak_backsig_home)
 
