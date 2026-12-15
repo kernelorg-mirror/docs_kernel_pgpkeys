@@ -20,11 +20,17 @@
 #
 # This script reads a public key, reports which UIDs and subkeys are
 # weakly bound, and prints the exact gpg(1) command sequence the
-# keyholder should run to rebind them with SHA-512. The script never
-# modifies your real keyring during INSPECTION (file/stdin/--from-repo
-# input goes through a temp GNUPGHOME); the printed rebind commands
-# are what actually modify your keyring -- and only when you choose
-# to run them.
+# keyholder should run to rebind them with SHA-512.
+#
+# Signing subkeys also carry a back-signature, made by the subkey and
+# embedded in its binding. gpg copies the old back-signature into every
+# new binding it makes, so a weak one can't be rebound; the recipe adds
+# a new signing subkey instead, which gpg then signs with.
+#
+# The script never modifies your real keyring during INSPECTION
+# (file/stdin/--from-repo input goes through a temp GNUPGHOME); the
+# printed rebind commands are what actually modify your keyring -- and
+# only when you choose to run them.
 #
 # Workflow:
 #
@@ -121,15 +127,16 @@ class _Sig(TypedDict):
     created: int
     sig_class: str
     hash_id: int
+    backsig_hash_id: int  # 0 when the binding has no back-signature
 
 
 class _Item(TypedDict):
     """A UID, user-attribute or subkey parsed out of `gpg --list-sigs`.
 
-    `fingerprint` is meaningful only when kind == "subkey" (otherwise "");
-    `expire_unix` likewise (otherwise 0). Keeping both fields on every
-    item lets the rest of the script use a single TypedDict and gives
-    mypy a consistent shape to reason about.
+    `fingerprint`, `created_unix`, `expire_unix` and `capabilities` are
+    meaningful only when kind == "subkey" (otherwise "" or 0). Keeping
+    these fields on every item lets the rest of the script use a single
+    TypedDict and gives mypy a consistent shape to reason about.
     """
 
     kind: str  # 'uid' | 'user-attr' | 'subkey'
@@ -137,7 +144,9 @@ class _Item(TypedDict):
     label: str
     fingerprint: str
     gpg_index: int
+    created_unix: int
     expire_unix: int
+    capabilities: str
     sigs: list[_Sig]
 
 
@@ -399,7 +408,9 @@ def _parse_list_sigs(
                 'label': fields[9] if len(fields) > 9 else '?',
                 'fingerprint': '',
                 'gpg_index': uid_idx,
+                'created_unix': 0,
                 'expire_unix': 0,
+                'capabilities': '',
                 'sigs': [],
             }
         elif rec == 'uat':
@@ -411,12 +422,15 @@ def _parse_list_sigs(
                 'label': '<image attribute>',
                 'fingerprint': '',
                 'gpg_index': uid_idx,
+                'created_unix': 0,
                 'expire_unix': 0,
+                'capabilities': '',
                 'sigs': [],
             }
         elif rec == 'sub':
             _flush()
             subkey_idx += 1
+            created_raw = fields[5] if len(fields) > 5 else ''
             expire_raw = fields[6] if len(fields) > 6 else ''
             current = {
                 'kind': 'subkey',
@@ -424,7 +438,9 @@ def _parse_list_sigs(
                 'label': '?',
                 'fingerprint': '',
                 'gpg_index': subkey_idx,
+                'created_unix': int(created_raw) if created_raw.isdigit() else 0,
                 'expire_unix': int(expire_raw) if expire_raw.isdigit() else 0,
+                'capabilities': fields[11] if len(fields) > 11 else '',
                 'sigs': [],
             }
             awaiting_subkey_fpr = True
@@ -439,6 +455,7 @@ def _parse_list_sigs(
                     'created': int(created_raw) if created_raw.isdigit() else 0,
                     'sig_class': sig_class,
                     'hash_id': int(hash_raw) if hash_raw.isdigit() else 0,
+                    'backsig_hash_id': 0,
                 }
             )
     _flush()
@@ -449,8 +466,72 @@ def _parse_list_sigs(
     return primary_fpr, primary_keyid, items
 
 
+# `gpg --list-packets` lines for the parts of a subkey binding we need:
+#   keyid: 7594EEC7B3F7CAC9                      (in the subkey packet)
+#   version 4, created 1578944288, md5len 0, sigclass 0x18
+#   subpkt 32 len 540 (signature: v4, class 0x19, algo 1, digest algo 2)
+# Subpacket 32 is the embedded back-signature; it may be hashed or not.
+_PKT_KEYID_RE = re.compile(r'^\s*keyid: ([0-9A-Fa-f]{16})$')
+_PKT_SIG_RE = re.compile(r'^\s*version \d+, created (\d+), .*sigclass 0x([0-9a-f]{2})$')
+_PKT_BACKSIG_RE = re.compile(r'subpkt 32 len \d+ \(signature: .*class 0x19, .*digest algo (\d+)\)')
+
+
+def _parse_backsigs(output: str) -> dict[tuple[str, int], int]:
+    """Parse `gpg --list-packets` for the back-signatures of subkeys.
+
+    --with-colons has no field for them, which is why this reads the
+    packet dump. Returns the hash algo id of the back-signature in each
+    subkey binding that has one, keyed by (subkey keyid, binding
+    creation time) -- the same pair that identifies a binding in
+    `--list-sigs`, so the two views can be joined.
+    """
+    found: dict[tuple[str, int], int] = {}
+    in_subkey = False
+    subkey_id = ''
+    sig_created = 0
+    sig_class = ''
+    for line in output.splitlines():
+        if line.startswith(':'):
+            if line.startswith(':public sub key packet:'):
+                in_subkey = True
+                subkey_id = ''
+            elif line.startswith(':public key packet:'):
+                in_subkey = False
+                subkey_id = ''
+            sig_class = ''
+            continue
+        m = _PKT_KEYID_RE.match(line)
+        if m and in_subkey and not subkey_id:
+            subkey_id = m.group(1).upper()
+            continue
+        m = _PKT_SIG_RE.match(line)
+        if m:
+            sig_created = int(m.group(1))
+            sig_class = m.group(2)
+            continue
+        m = _PKT_BACKSIG_RE.search(line)
+        if m and sig_class == '18' and subkey_id:
+            found[(subkey_id, sig_created)] = int(m.group(1))
+    return found
+
+
+def _attach_backsigs(items: list[_Item], backsigs: dict[tuple[str, int], int]) -> None:
+    """Record each subkey binding's back-signature hash on its _Sig."""
+    for it in items:
+        if it['kind'] != 'subkey':
+            continue
+        keyid = it['fingerprint'][-16:].upper()
+        for sig in it['sigs']:
+            if sig['sig_class'] in SUBKEY_BINDING_CLASSES:
+                sig['backsig_hash_id'] = backsigs.get((keyid, sig['created']), 0)
+
+
 def _classify(item: _Item, primary_keyid: str | None) -> tuple[str, _Sig | None]:
-    """Return ('strong'|'weak'|'none', latest_self_sig_or_None)."""
+    """Return ('strong'|'weak'|'weak-backsig'|'none', latest_self_sig_or_None).
+
+    'weak-backsig' is a subkey whose back-signature is weak, whatever the
+    binding around it uses: rebinding can't fix it, see _print_recipe.
+    """
     if item['kind'] in ('uid', 'user-attr'):
         classes = UID_BINDING_CLASSES
     elif item['kind'] == 'subkey':
@@ -466,13 +547,18 @@ def _classify(item: _Item, primary_keyid: str | None) -> tuple[str, _Sig | None]
     if not candidates:
         return ('none', None)
     latest = max(candidates, key=lambda s: s['created'])
+    if latest['backsig_hash_id'] in WEAK_HASH_IDS:
+        return ('weak-backsig', latest)
     return ('weak' if latest['hash_id'] in WEAK_HASH_IDS else 'strong', latest)
 
 
 def _hash_label(sig: _Sig | None) -> str:
     if sig is None:
         return '(none)'
-    return HASH_NAMES.get(sig['hash_id'], 'id=%d' % sig['hash_id'])
+    label = HASH_NAMES.get(sig['hash_id'], 'id=%d' % sig['hash_id'])
+    if sig['backsig_hash_id'] in WEAK_HASH_IDS:
+        label += ' (back-sig %s)' % HASH_NAMES[sig['backsig_hash_id']]
+    return label
 
 
 def _skip_reason(item: _Item) -> str | None:
@@ -492,29 +578,51 @@ def _expire_arg(item: _Item) -> str:
     return datetime.datetime.fromtimestamp(exp, datetime.timezone.utc).strftime('%Y-%m-%d')
 
 
-def _print_status(items: list[_Item], primary_keyid: str | None) -> tuple[list[_Item], list[_Item]]:
+def _print_status(
+    items: list[_Item], primary_keyid: str | None
+) -> tuple[list[_Item], list[_Item], list[_Item]]:
     """Print a per-target status line; return only actionable weak items.
 
+    Returns (weak UIDs, weak subkeys, subkeys with a weak back-signature).
     Items whose validity says revoked/expired/invalid are tagged
     [SKIP] and never make it into the weak-lists -- the recipe
-    shouldn't try to rebind dead bindings.
+    shouldn't try to rebind dead bindings. Neither is a subkey with a
+    weak back-signature once a newer, sound signing subkey exists: gpg
+    signs with the newest one, so the old one is no longer in the way.
     """
     weak_uids: list[_Item] = []
     weak_subkeys: list[_Item] = []
+    weak_backsig: list[_Item] = []
     label_for = {'uid': 'UID', 'user-attr': 'Img', 'subkey': 'Sub'}
+    status_of = {id(it): _classify(it, primary_keyid) for it in items}
+    sound_signers = [
+        it
+        for it in items
+        if it['kind'] == 'subkey'
+        and 's' in it['capabilities']
+        and status_of[id(it)][0] == 'strong'
+        and not _skip_reason(it)
+    ]
     for it in items:
         if it['kind'] not in label_for:
             continue
-        status, latest = _classify(it, primary_keyid)
+        status, latest = status_of[id(it)]
         line_label = it['label']
         if it['kind'] == 'subkey':
             line_label = '0x%s' % (it['fingerprint'][-16:] or it['label'])
         skip = _skip_reason(it)
+        if not skip and status == 'weak-backsig':
+            newer = [s for s in sound_signers if s['created_unix'] > it['created_unix']]
+            if newer:
+                newest = max(newer, key=lambda s: s['created_unix'])
+                skip = 'superseded by 0x%s' % newest['fingerprint'][-16:]
         if skip:
             tag = TAG_SKIP
             line_label = '%s (%s)' % (line_label, skip)
         else:
-            tag = {'strong': TAG_OK, 'weak': TAG_WEAK, 'none': TAG_NONE}[status]
+            tag = {'strong': TAG_OK, 'weak': TAG_WEAK, 'weak-backsig': TAG_WEAK, 'none': TAG_NONE}[
+                status
+            ]
         print(
             '  %s %s #%-2d %-9s  %s'
             % (
@@ -525,12 +633,16 @@ def _print_status(items: list[_Item], primary_keyid: str | None) -> tuple[list[_
                 line_label,
             )
         )
-        if status == 'weak' and not skip:
+        if skip:
+            continue
+        if status == 'weak-backsig':
+            weak_backsig.append(it)
+        elif status == 'weak':
             if it['kind'] == 'subkey':
                 weak_subkeys.append(it)
             else:
                 weak_uids.append(it)
-    return weak_uids, weak_subkeys
+    return weak_uids, weak_subkeys, weak_backsig
 
 
 def _primary_uid_label(items: list[_Item]) -> str | None:
@@ -573,6 +685,7 @@ def _print_recipe(
     primary_fp: str,
     weak_uids: list[_Item],
     weak_subkeys: list[_Item],
+    weak_backsig: list[_Item],
     primary_uid_label: str | None,
 ) -> None:
     """Print the gpg command sequence to rebind the weak items."""
@@ -639,6 +752,26 @@ def _print_recipe(
                     trailing='  # %s' % label,
                 )
             )
+        print()
+
+    if weak_backsig:
+        # The back-signature is made by the subkey itself, and gpg copies
+        # the old one into every binding it re-signs (--quick-set-expire
+        # included), so these subkeys can't be rebound. One new signing
+        # subkey replaces them all: gpg signs with the newest one. The old
+        # ones stay, so signatures already made with them still verify.
+        newest = max(weak_backsig, key=lambda s: s['created_unix'])
+        print('# Replace signing subkeys with a weak back-signature (%d):' % len(weak_backsig))
+        print(
+            _format_cmd(
+                ['--quick-add-key'],
+                [fpr, 'ed25519', 'sign', _expire_arg(newest)],
+            )
+        )
+        print('# If your signing key is on a smartcard, run this instead and')
+        print('# choose the signature key; it overwrites the one on the card:')
+        print('#   gpg --edit-key %s' % fpr)
+        print('#   then at the gpg> prompt: addcardkey ; save')
         print()
 
     if (weak_real_uids or weak_attrs) and primary_uid_label is not None:
@@ -723,23 +856,26 @@ def main() -> NoReturn:
     primary_fp, primary_keyid, items = _parse_list_sigs(
         res.stdout.decode('utf-8', errors='replace')
     )
+    exported = _run_gpg(gpg, ['--export', fpr], gnupghome=gnupghome).stdout
+    packets = _run_gpg(gpg, ['--list-packets'], gnupghome=gnupghome, stdin_bytes=exported)
+    _attach_backsigs(items, _parse_backsigs(packets.stdout.decode('utf-8', errors='replace')))
 
     print('Cert: %s' % primary_fp.upper())
     print()
-    weak_uids, weak_subkeys = _print_status(items, primary_keyid)
+    weak_uids, weak_subkeys, weak_backsig = _print_status(items, primary_keyid)
     print()
 
-    if not weak_uids and not weak_subkeys:
+    if not weak_uids and not weak_subkeys and not weak_backsig:
         print('All UID and subkey bindings use modern hash algorithms.')
         sys.exit(0)
 
     print(
         'Found %d weakly-bound UID(s) and %d weakly-bound subkey(s).'
-        % (len(weak_uids), len(weak_subkeys))
+        % (len(weak_uids), len(weak_subkeys) + len(weak_backsig))
     )
 
     if not args.verify:
-        _print_recipe(primary_fp, weak_uids, weak_subkeys, _primary_uid_label(items))
+        _print_recipe(primary_fp, weak_uids, weak_subkeys, weak_backsig, _primary_uid_label(items))
 
     sys.exit(1)
 
